@@ -1,0 +1,29 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv/
+
+# Node
+node_modules/
+
+# Segredos e configuração local
+.env
+.env.*
+!.env.example
+
+# Caches e relatórios
+.pytest_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+*.log
+
+# Dados locais do Mapa da Carreira (prints e dados pessoais)
+dados/
