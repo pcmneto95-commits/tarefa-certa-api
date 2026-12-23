@@ -11,6 +11,7 @@ from tarefa_certa_api.api.v1.dependencies import (
 )
 from tarefa_certa_api.core.config import Settings, get_settings
 from tarefa_certa_api.core.database import get_db_session
+from tarefa_certa_api.core.openapi import RESPONSE_401, RESPONSE_409
 from tarefa_certa_api.models.task import TaskPriority, TaskStatus
 from tarefa_certa_api.models.user import User
 from tarefa_certa_api.schemas.common import PaginatedResponse
@@ -23,7 +24,7 @@ from tarefa_certa_api.schemas.task import (
 )
 from tarefa_certa_api.services.task_service import TaskService
 
-router = APIRouter(prefix="/tasks", tags=["Tarefas"])
+router = APIRouter(prefix="/tasks", tags=["Tarefas"], responses=RESPONSE_401)
 
 
 @router.post(
@@ -108,6 +109,7 @@ async def get_task(
     "/{task_id}",
     summary="Atualiza parcialmente uma tarefa com Optimistic Locking",
     response_model=TaskResponse,
+    responses=RESPONSE_409,
 )
 async def update_task(
     task_id: UUID,
@@ -128,6 +130,7 @@ async def update_task(
     "/{task_id}/status",
     summary="Atualiza apenas o status de uma tarefa validando transição e versão",
     response_model=TaskResponse,
+    responses=RESPONSE_409,
 )
 async def patch_task_status(
     task_id: UUID,
@@ -148,15 +151,17 @@ async def patch_task_status(
     "/{task_id}",
     summary="Realiza soft delete de uma tarefa",
     status_code=status.HTTP_204_NO_CONTENT,
+    response_class=Response,
 )
 async def delete_task(
     task_id: UUID,
     current_user: Annotated[User, Depends(get_current_user)],
     session: Annotated[AsyncSession, Depends(get_db_session)],
     settings: Annotated[Settings, Depends(get_settings)],
-) -> None:
+) -> Response:
     service = TaskService(session=session, settings=settings)
     await service.delete_task(owner_id=current_user.id, task_id=task_id)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 @router.post(
@@ -170,6 +175,7 @@ async def delete_task(
         "**409**; tarefa de outro usuário retorna **404**."
     ),
     response_model=TaskResponse,
+    responses=RESPONSE_409,
 )
 async def restore_task(
     task_id: UUID,

@@ -6,6 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from tarefa_certa_api.api.v1.dependencies import get_current_user, get_request_id
 from tarefa_certa_api.core.config import Settings, get_settings
 from tarefa_certa_api.core.database import get_db_session
+from tarefa_certa_api.core.openapi import RESPONSE_401, RESPONSE_409
 from tarefa_certa_api.core.rate_limit import limit_route
 from tarefa_certa_api.models.user import User
 from tarefa_certa_api.schemas.auth import (
@@ -34,6 +35,7 @@ def _refresh_rate_limit(*_args: object) -> str:
     summary="Registra um novo usuário",
     status_code=status.HTTP_201_CREATED,
     response_model=UserResponse,
+    responses=RESPONSE_409,
 )
 async def register(
     payload: UserRegisterRequest,
@@ -48,6 +50,7 @@ async def register(
     "/login",
     summary="Autentica usuário e retorna par de tokens JWT",
     response_model=TokenPair,
+    responses=RESPONSE_401,
 )
 @limit_route(_login_rate_limit)
 async def login(
@@ -67,6 +70,7 @@ async def login(
     "/refresh",
     summary="Rotaciona o refresh token: revoga o atual e devolve um novo par",
     response_model=TokenPair,
+    responses=RESPONSE_401,
 )
 @limit_route(_refresh_rate_limit)
 async def refresh_tokens(
@@ -86,6 +90,7 @@ async def refresh_tokens(
     "/logout",
     summary="Encerra a sessão revogando o refresh token informado",
     status_code=status.HTTP_204_NO_CONTENT,
+    responses=RESPONSE_401,
 )
 @limit_route(_refresh_rate_limit)
 async def logout(
@@ -109,6 +114,7 @@ async def logout(
         "do usuário (nunca hash de senha nem tokens)."
     ),
     response_model=UserResponse,
+    responses=RESPONSE_401,
 )
 async def read_me(
     current_user: Annotated[User, Depends(get_current_user)],
