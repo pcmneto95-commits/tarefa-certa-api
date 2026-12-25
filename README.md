@@ -1,22 +1,26 @@
-# TarefaCerta API — Gestão de Tarefas e Trilhas de Estudo
+# TarefaCerta — Tarefas, Trilhas de Estudo e Front-end Full-Stack
 
 [![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/downloads/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.165%2B-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![PostgreSQL 16](https://img.shields.io/badge/PostgreSQL-16-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)](https://www.postgresql.org/)
 [![SQLAlchemy 2.0](https://img.shields.io/badge/SQLAlchemy-2.0_Async-D71F00?style=for-the-badge)](https://www.sqlalchemy.org/)
 <br>
+[![React 19](https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
+[![Vite 6](https://img.shields.io/badge/Vite-6-646CFF?style=for-the-badge&logo=vite&logoColor=white)](https://vite.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+<br>
 [![Ruff](https://img.shields.io/badge/Ruff-Lint_%26_Format-D7FF64?style=for-the-badge&logo=ruff&logoColor=white)](https://docs.astral.sh/ruff/)
 [![Pyright Strict](https://img.shields.io/badge/Typecheck-Pyright_Strict-007ACC?style=for-the-badge)](https://microsoft.github.io/pyright/)
 [![RFC 7807](https://img.shields.io/badge/Errors-RFC_7807-C05621?style=for-the-badge)](https://datatracker.ietf.org/doc/html/rfc7807)
 
 > [!IMPORTANT]
-> **Aviso de Segurança:** Este repositório inclui apenas o modelo `.env.example` e **não** contém credenciais reais. Configure suas próprias variáveis de ambiente localmente antes de executar a API.
+> **Aviso de Segurança:** Este repositório inclui apenas os modelos `.env.example` (raiz e `frontend/`) e **não** contém credenciais reais. Configure suas próprias variáveis de ambiente localmente antes de executar a aplicação.
 
 ---
 
 ## Visão Geral
 
-API REST assíncrona para gerenciamento de tarefas com foco em **segurança, consistência transacional, resiliência a retentativas e observabilidade**. Construída com **Python 3.12**, **FastAPI**, **SQLAlchemy 2.0 (async)**, **PostgreSQL 16** e **Arquitetura Limpa em Camadas**.
+Aplicação **full-stack** para gerenciamento de tarefas e trilhas de estudo com foco em **segurança, consistência transacional, resiliência a retentativas, LGPD e observabilidade**. O back-end é construído com **Python 3.12**, **FastAPI**, **SQLAlchemy 2.0 (async)** e **PostgreSQL**, e o front-end em `frontend/` utiliza **React 19**, **Vite 6** e **TypeScript**.
 
 ---
 
@@ -127,6 +131,11 @@ flowchart TD
 │   ├── schemas/              # Contratos Pydantic v2 (entrada/saída/paginação)
 │   ├── services/             # Regras de negócio, idempotência e versionamento
 │   └── main.py               # App FastAPI e middlewares
+├── frontend/                 # Interface web React 19 + Vite 6 + TypeScript
+│   ├── src/components/       # AuthView, TasksView, TrilhasView
+│   ├── src/services/api.ts   # Cliente HTTP com Bearer, refresh single-flight e RFC 7807
+│   ├── src/types/api.ts      # Contratos TypeScript espelhando os schemas Pydantic
+│   └── .env.example          # VITE_API_BASE_URL=http://127.0.0.1:8000
 ├── tests/
 │   ├── unit/                 # Testes unitários isolados
 │   └── integration/          # Testes ponta a ponta da API
@@ -189,6 +198,66 @@ uv run uvicorn tarefa_certa_api.main:app --reload --host 127.0.0.1 --port 8000
 > uv run pytest
 > Remove-Item Env:TEST_DATABASE_URL
 > ```
+
+---
+
+## Front-end (React + Vite)
+
+A interface web fica isolada em `frontend/` (React 19, Vite 6 e TypeScript), consumindo a API em `/api/v1` com UI em português e código em inglês.
+
+### Estrutura
+
+```text
+frontend/
+├── .env.example              # Define VITE_API_BASE_URL=http://127.0.0.1:8000
+├── src/
+│   ├── components/
+│   │   ├── AuthView.tsx      # Login e cadastro
+│   │   ├── TasksView.tsx     # CRUD, Idempotency-Key, conflito 409, DELETE e restore
+│   │   └── TrilhasView.tsx   # Listagem e /trilhas/analyze-image (com aviso offline)
+│   ├── services/api.ts       # Cliente HTTP (Bearer, refresh único em 401, RFC 7807)
+│   ├── types/api.ts          # Tipos espelhando os schemas da API
+│   ├── App.tsx               # Shell autenticado (/auth/me + logout 204)
+│   └── styles.css            # Estilos responsivos e acessíveis
+├── package.json
+└── vite.config.ts
+```
+
+### Variáveis de ambiente (`frontend/.env.example`)
+
+```env
+VITE_API_BASE_URL=http://127.0.0.1:8000
+```
+
+> Nunca coloque segredos, senhas ou chaves privadas em variáveis `VITE_*` (elas entram no bundle do navegador).
+
+### Execução full-stack local (Windows / PowerShell)
+
+**Terminal 1 — Back-end (`http://127.0.0.1:8000`):**
+
+```powershell
+uv run alembic upgrade head
+uv run uvicorn tarefa_certa_api.main:app --reload --host 127.0.0.1 --port 8000
+```
+
+**Terminal 2 — Front-end (`http://localhost:5173` / `http://127.0.0.1:5173`):**
+
+```powershell
+Set-Location frontend
+Copy-Item .env.example .env.local
+npm install
+npm run dev
+```
+
+> Se acessar o front-end via `http://127.0.0.1:5173` em vez de `http://localhost:5173`, adicione essa origem em `CORS_ORIGINS` no `.env` do back-end.
+
+### Fluxos integrados
+
+- **Autenticação (`AuthView` + `App.tsx`)**: `register`, `login`, `/auth/me`, renovação automática via `/auth/refresh` (single-flight, **uma única tentativa segura** em `401`, sem loop infinito) e `logout` (`204`). Tokens ficam apenas em `sessionStorage`, nunca em URLs ou logs.
+- **Criação idempotente (`TasksView`)**: gera `Idempotency-Key` (UUID v4) por submissão, reaproveitada em retentativas; exibe banner quando recebe `X-Idempotent-Replayed: true` e trata `422` em payload divergente.
+- **Concorrência otimista (`409 Conflict`)**: edições enviam a `version` atual e, em caso de `409`, exibem aviso com botão **Recarregar tarefa**.
+- **Soft Delete e Restore (`DELETE` + `restore`)**: após `DELETE` (`204`), recarrega do servidor para enviar sempre a `version` incrementada mais recente em `POST .../restore`.
+- **Trilhas e fallback offline (`TrilhasView`)**: envia `multipart/form-data` para `/trilhas/analyze-image` (imagem opcional processada apenas em memória) e exibe um aviso discreto quando `ai_source === "fallback"`.
 
 ---
 
