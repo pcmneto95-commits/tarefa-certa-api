@@ -33,6 +33,17 @@ async def test_openapi_documenta_401_e_409_como_problem_json(
     _assert_problem(restore, "409")
     _assert_problem(paths["/api/v1/tasks/{task_id}"]["patch"], "409")
     _assert_problem(paths["/api/v1/auth/me"]["get"], "401")
+    trilha_restore = paths["/api/v1/trilhas/{trilha_id}/restore"]["post"]
+    _assert_problem(paths["/api/v1/trilhas/analyze-image"]["post"], "401")
+    _assert_problem(paths["/api/v1/trilhas"]["post"], "401")
+    _assert_problem(paths["/api/v1/trilhas"]["post"], "409")
+    _assert_problem(paths["/api/v1/trilhas"]["get"], "401")
+    _assert_problem(paths["/api/v1/trilhas/{trilha_id}"]["get"], "401")
+    _assert_problem(paths["/api/v1/trilhas/{trilha_id}"]["patch"], "401")
+    _assert_problem(paths["/api/v1/trilhas/{trilha_id}"]["patch"], "409")
+    _assert_problem(paths["/api/v1/trilhas/{trilha_id}"]["delete"], "401")
+    _assert_problem(trilha_restore, "401")
+    _assert_problem(trilha_restore, "409")
 
 
 async def test_delete_task_204_sem_corpo_e_sem_content_type_json(

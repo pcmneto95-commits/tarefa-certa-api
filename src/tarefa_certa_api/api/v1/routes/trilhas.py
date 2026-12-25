@@ -23,6 +23,7 @@ from tarefa_certa_api.api.v1.dependencies import (
 from tarefa_certa_api.core.config import Settings, get_settings
 from tarefa_certa_api.core.database import get_db_session
 from tarefa_certa_api.core.exceptions import BadRequestError
+from tarefa_certa_api.core.openapi import RESPONSE_401, RESPONSE_409
 from tarefa_certa_api.core.rate_limit import shared_limit_route
 from tarefa_certa_api.models.user import User
 from tarefa_certa_api.schemas.ai import TrilhaAnalysisResponse
@@ -36,8 +37,7 @@ from tarefa_certa_api.schemas.trilha import (
 from tarefa_certa_api.services.ai_service import AiService, validate_image
 from tarefa_certa_api.services.trilha_service import TrilhaService
 
-router = APIRouter(prefix="/trilhas", tags=["Trilhas"])
-
+router = APIRouter(prefix="/trilhas", tags=["Trilhas"], responses=RESPONSE_401)
 AI_RATE_SCOPE = "ai"
 
 
@@ -91,6 +91,7 @@ async def analyze_image(
     summary="Cria uma trilha (IA automática sem focus/skip), com Idempotency-Key",
     status_code=status.HTTP_201_CREATED,
     response_model=TrilhaResponse,
+    responses=RESPONSE_409,
 )
 @shared_limit_route(_ai_rate_limit, scope=AI_RATE_SCOPE)
 async def create_trilha(
@@ -165,6 +166,7 @@ async def get_trilha(
     "/{trilha_id}",
     summary="Atualiza parcialmente uma trilha com Optimistic Locking",
     response_model=TrilhaResponse,
+    responses=RESPONSE_409,
 )
 async def update_trilha(
     trilha_id: UUID,
@@ -200,6 +202,7 @@ async def delete_trilha(
     "/{trilha_id}/restore",
     summary="Restaura uma trilha removida (exige a versão atual)",
     response_model=TrilhaResponse,
+    responses=RESPONSE_409,
 )
 async def restore_trilha(
     trilha_id: UUID,
