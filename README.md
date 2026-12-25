@@ -1,5 +1,3 @@
-# TarefaCerta API
-
 # TarefaCerta API — Gestão de Tarefas e Trilhas de Estudo
 
 [![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/downloads/)
