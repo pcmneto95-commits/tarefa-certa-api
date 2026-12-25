@@ -90,6 +90,7 @@ async def refresh_tokens(
     "/logout",
     summary="Encerra a sessão revogando o refresh token informado",
     status_code=status.HTTP_204_NO_CONTENT,
+    response_class=Response,
     responses=RESPONSE_401,
 )
 @limit_route(_refresh_rate_limit)

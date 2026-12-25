@@ -228,7 +228,10 @@ async def test_soft_delete_e_restore_com_version(
     ).json()
     url = f"/api/v1/trilhas/{created['id']}"
 
-    assert (await client.delete(url, headers=headers)).status_code == 204
+    delete_resp = await client.delete(url, headers=headers)
+    assert delete_resp.status_code == 204
+    assert delete_resp.content == b""
+    assert "application/json" not in delete_resp.headers.get("content-type", "")
     assert (await client.get(url, headers=headers)).status_code == 404
     assert (await client.get("/api/v1/trilhas", headers=headers)).json()["total"] == 0
     assert (await client.delete(url, headers=headers)).status_code == 404

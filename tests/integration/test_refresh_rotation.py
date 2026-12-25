@@ -113,7 +113,11 @@ async def test_logout_revoga_refresh_e_e_idempotente(
         "/api/v1/auth/logout", json={"refresh_token": tokens["refresh_token"]}
     )
     assert first.status_code == 204
+    assert first.content == b""
+    assert "application/json" not in first.headers.get("content-type", "")
     assert second.status_code == 204
+    assert second.content == b""
+    assert "application/json" not in second.headers.get("content-type", "")
 
     refresh = await client.post(
         "/api/v1/auth/refresh", json={"refresh_token": tokens["refresh_token"]}

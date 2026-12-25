@@ -182,6 +182,7 @@ async def update_trilha(
     "/{trilha_id}",
     summary="Remove uma trilha (soft delete)",
     status_code=status.HTTP_204_NO_CONTENT,
+    response_class=Response,
 )
 async def delete_trilha(
     trilha_id: UUID,
@@ -189,9 +190,10 @@ async def delete_trilha(
     session: Annotated[AsyncSession, Depends(get_db_session)],
     settings: Annotated[Settings, Depends(get_settings)],
     ai_service: Annotated[AiService, Depends(get_ai_service)],
-) -> None:
+) -> Response:
     service = TrilhaService(session=session, settings=settings, ai_service=ai_service)
     await service.delete_trilha(current_user.id, trilha_id)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 @router.post(
