@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "API REST de gerenciamento de tarefas autenticada, idempotente e resiliente."
 readme = "README.md"
 authors = [
-    { name = "Paulo César", email = "293106044+pcmneto95-commits@users.noreply.github.com" }
+    { name = "Paulo César", email = "293106044+pcmneto95-commits@users.noreply.github.com" },
 ]
 requires-python = ">=3.12"
 dependencies = [
@@ -72,7 +72,13 @@ venv = ".venv"
 testpaths = ["tests"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
-addopts = "-ra --strict-markers --cov=tarefa_certa_api --cov-report=term-missing"
+addopts = "-ra --strict-markers --cov --cov-report=term-missing"
 filterwarnings = [
     "ignore:Using `httpx` with `starlette.testclient` is deprecated",
 ]
+
+[tool.coverage.run]
+source = ["src/tarefa_certa_api"]
+# SQLAlchemy async roda dentro de greenlets; sem isso o coverage perde o rastreio
+# das linhas após o primeiro `await` (subestima services/repositories).
+concurrency = ["greenlet", "thread"]

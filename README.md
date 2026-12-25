@@ -168,6 +168,53 @@ make docker-up
 
 A API ficará disponível em `http://localhost:8000` e a documentação interativa (Swagger UI) em `http://localhost:8000/docs`.
 
+### 3. Subida Local sem Docker (Windows / PowerShell + PostgreSQL 17)
+
+1. Garanta que o serviço do PostgreSQL local esteja ativo na porta `5432` com os bancos `tarefa_certa` (desenvolvimento) e `tarefa_certa_test` (testes descartáveis).
+2. Copie o modelo de variáveis e ajuste `DATABASE_URL` e `SECRET_KEY` (mínimo 32 caracteres; nunca versione `.env`):
+
+```powershell
+Copy-Item .env.example .env
+uv sync --dev
+uv run alembic upgrade head
+uv run uvicorn tarefa_certa_api.main:app --reload --host 127.0.0.1 --port 8000
+```
+
+> **Observações para PostgreSQL 17 no Windows:**
+> - O `pg_hba.conf` padrão usa `scram-sha-256` em `127.0.0.1/32` e `::1/128`. Se `asyncpg` falhar na autenticação, confirme se a senha em `DATABASE_URL` coincide com a do usuário `postgres`.
+> - Os testes de migração (`tests/integration/test_migrations.py`) executam `DROP SCHEMA public CASCADE`. **Nunca** aponte `TEST_DATABASE_URL` para `tarefa_certa`; use exclusivamente o banco descartável `tarefa_certa_test` e limpe a variável ao final da sessão:
+>
+> ```powershell
+> $env:TEST_DATABASE_URL = "postgresql+asyncpg://postgres:<SUA_SENHA>@127.0.0.1:5432/tarefa_certa_test"
+> uv run pytest
+> Remove-Item Env:TEST_DATABASE_URL
+> ```
+
+---
+
+## Rotas de Trilhas e Fallback Offline (IA)
+
+Além de `auth`, `tasks` e `logs` (auditoria), a API expõe o módulo `/api/v1/trilhas`:
+
+- `POST /api/v1/trilhas/analyze-image` — recebe `multipart/form-data` com `objective` (obrigatório), `syllabus` (texto da ementa) e `image` (opcional: PNG/JPEG/WebP, processada **exclusivamente em memória**, nunca gravada em disco). Exige ao menos `image` ou `syllabus`. Devolve um rascunho sem persistir.
+- `POST /api/v1/trilhas` — cria uma trilha com suporte a `Idempotency-Key` (mesma semântica transacional e replay com `X-Idempotent-Replayed: true`).
+- `GET /api/v1/trilhas` e `GET /api/v1/trilhas/{trilha_id}` — listagem paginada e detalhe isolados por `owner_id` (suporta `include_deleted=true`).
+- `PATCH /api/v1/trilhas/{trilha_id}` — atualização parcial com Optimistic Locking (`version`).
+- `DELETE /api/v1/trilhas/{trilha_id}` (`204`) e `POST /api/v1/trilhas/{trilha_id}/restore` — soft delete e restauração exigindo a `version` atual (o `DELETE` também incrementa `version`).
+
+**Modo Offline / Fallback Local:** quando `GEMINI_API_KEY` está vazia (ou em caso de erro/timeout/resposta inválida do Gemini), a análise usa automaticamente o motor local offline e retorna `ai_source: "fallback"` (em vez de `"gemini"`).
+
+---
+
+## Contrato de Autenticação & CORS (Front-end)
+
+- **Register (`POST /api/v1/auth/register`)**: recebe `{ name, email, password }`, retorna `201` com `UserResponse` (sem hash de senha ou tokens).
+- **Login (`POST /api/v1/auth/login`)**: recebe `{ email, password }`, retorna `200` com `TokenPair` (`access_token`, `refresh_token`, `token_type: "bearer"`, `expires_in`).
+- **Me (`GET /api/v1/auth/me`)**: exige `Authorization: Bearer <access_token>`, retorna `200` com `UserResponse`.
+- **Refresh (`POST /api/v1/auth/refresh`)**: recebe `{ refresh_token }`, revoga o token atual e devolve novo `TokenPair` (rotação).
+- **Logout (`POST /api/v1/auth/logout`)**: recebe `{ refresh_token }`, revoga a sessão e retorna `204 No Content`.
+- **CORS padrão (`CORS_ORIGINS`)**: `["http://localhost:3000", "http://localhost:5173"]` (adicione `http://127.0.0.1:5173` no `.env` se acessar o front-end via IP em vez de `localhost`). Cabeçalhos expostos: `X-Request-ID`, `X-Process-Time`, `X-Idempotent-Replayed`.
+
 ---
 
 ## Exemplos com `curl`
