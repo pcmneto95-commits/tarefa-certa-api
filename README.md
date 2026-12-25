@@ -1,12 +1,22 @@
 # TarefaCerta API
 
-[![Python 3.12](https://img.shields.io/badge/python-3.12-3776AB?logo=python&logoColor=white)](https://www.python.org/downloads/)
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.165%2B-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![PostgreSQL 16](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
-[![SQLAlchemy 2.0](https://img.shields.io/badge/SQLAlchemy-2.0%20Async-D71F00)](https://www.sqlalchemy.org/)
-[![Ruff](https://img.shields.io/badge/code%20style-ruff-D7FF64?logo=ruff&logoColor=black)](https://docs.astral.sh/ruff/)
-[![Pyright Strict](https://img.shields.io/badge/typecheck-pyright%20strict-blue)](https://microsoft.github.io/pyright/)
-[![RFC 7807](https://img.shields.io/badge/errors-RFC%207807-orange)](https://datatracker.ietf.org/doc/html/rfc7807)
+# TarefaCerta API — Gestão de Tarefas e Trilhas de Estudo
+
+[![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/downloads/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.165%2B-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![PostgreSQL 16](https://img.shields.io/badge/PostgreSQL-16-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)](https://www.postgresql.org/)
+[![SQLAlchemy 2.0](https://img.shields.io/badge/SQLAlchemy-2.0_Async-D71F00?style=for-the-badge)](https://www.sqlalchemy.org/)
+<br>
+[![Ruff](https://img.shields.io/badge/Ruff-Lint_%26_Format-D7FF64?style=for-the-badge&logo=ruff&logoColor=white)](https://docs.astral.sh/ruff/)
+[![Pyright Strict](https://img.shields.io/badge/Typecheck-Pyright_Strict-007ACC?style=for-the-badge)](https://microsoft.github.io/pyright/)
+[![RFC 7807](https://img.shields.io/badge/Errors-RFC_7807-C05621?style=for-the-badge)](https://datatracker.ietf.org/doc/html/rfc7807)
+
+> [!IMPORTANT]
+> **Aviso de Segurança:** Este repositório inclui apenas o modelo `.env.example` e **não** contém credenciais reais. Configure suas próprias variáveis de ambiente localmente antes de executar a API.
+
+---
+
+## Visão Geral
 
 API REST assíncrona para gerenciamento de tarefas com foco em **segurança, consistência transacional, resiliência a retentativas e observabilidade**. Construída com **Python 3.12**, **FastAPI**, **SQLAlchemy 2.0 (async)**, **PostgreSQL 16** e **Arquitetura Limpa em Camadas**.
 
